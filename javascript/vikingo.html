@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#1a110a">
 <meta name="description" content="Emborracha al Vikingo: un juego por turnos de cerveza, bombas y combos.">
 <title>Emborracha al Vikingo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🍺%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pirata+One&display=swap" rel="stylesheet">
@@ -24,7 +25,11 @@
   [hidden] { display: none !important; }
   html, body { margin: 0; height: 100%; }
   body {
-    background: #120c07 url("fondo3.jpg") center / cover fixed;
+    background:
+      radial-gradient(ellipse 90% 40% at 25% 10%, rgba(70, 255, 170, .16), transparent 70%),
+      radial-gradient(ellipse 70% 35% at 80% 18%, rgba(110, 150, 255, .16), transparent 70%),
+      linear-gradient(#081028 0%, #142043 45%, #2a2340 72%, #1a1210 100%) fixed;
+    background-color: #0b1020;
     color: var(--texto);
     font: 500 15px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     -webkit-user-select: none; user-select: none;
@@ -32,10 +37,31 @@
     touch-action: manipulation;
     overflow: hidden;
   }
+  /* Cielo nórdico: estrellas, aurora y montañas, sin imágenes */
   body::before {
-    content: ""; position: fixed; inset: 0; pointer-events: none;
-    background: radial-gradient(ellipse at center, rgba(12, 7, 3, .45), rgba(12, 7, 3, .9));
+    content: ""; position: fixed; inset: 0 0 35% 0; pointer-events: none; opacity: .7;
+    background-image:
+      radial-gradient(1px 1px at 20px 30px, #fff, transparent),
+      radial-gradient(1px 1px at 120px 80px, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 170px 20px, #fff, transparent),
+      radial-gradient(1px 1px at 60px 140px, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 210px 160px, #fff, transparent),
+      radial-gradient(1px 1px at 90px 200px, #fff, transparent);
+    background-size: 240px 240px;
   }
+  body::after {
+    content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 38vh; pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 300' preserveAspectRatio='none'%3E%3Cpath d='M0 300V170L90 110L170 160L260 70L360 150L450 90L540 140L640 60L740 150L830 100L920 140L1000 110V300Z' fill='%231d2747'/%3E%3Cpath d='M240 85L260 70L282 88L270 84L258 92Z M622 72L640 60L660 76L648 73L636 80Z' fill='%23c9d6ee' opacity='.7'/%3E%3Cpath d='M0 300V220L120 170L220 210L330 150L430 215L560 165L680 220L790 175L900 210L1000 185V300Z' fill='%23100b12'/%3E%3C/svg%3E") bottom / 100% 100% no-repeat;
+  }
+  .aurora {
+    position: fixed; inset: -10% -20% 50% -20%; pointer-events: none; opacity: .55; filter: blur(30px);
+    background:
+      radial-gradient(ellipse 30% 40% at 30% 50%, rgba(60, 255, 160, .45), transparent 70%),
+      radial-gradient(ellipse 35% 30% at 65% 40%, rgba(80, 200, 255, .35), transparent 70%);
+    animation: aurora 14s ease-in-out infinite alternate;
+  }
+  @keyframes aurora { to { transform: translateX(8%) skewX(-8deg); opacity: .8; } }
+  #app { z-index: 1; }
   button { font: inherit; color: inherit; cursor: pointer; }
 
   #app {
@@ -115,12 +141,17 @@
   .leyenda { list-style: none; padding: 0; margin: 14px 0 6px; display: grid; gap: 8px; text-align: left; }
   .leyenda li { display: flex; gap: 10px; align-items: center; font-size: .86rem; }
   .ico {
-    width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center;
-    background: #3a2716 center / 135%; font-size: 1.15rem; border: 1px solid rgba(0, 0, 0, .5);
+    width: 40px; height: 40px; flex: none; border-radius: 50%;
+    background: #2a1c10 center / 100% no-repeat; border: 1px solid var(--borde);
   }
-  .ico.cuadrada { border-radius: 6px; }
-  .ico.oro { box-shadow: 0 0 0 2px var(--oro), 0 0 12px rgba(255, 200, 60, .8); filter: sepia(.6) saturate(2.2) brightness(1.15); }
-  .ico.vida { color: var(--rojo); background: #3a1616; }
+  .ico.cuadrada { border-radius: 8px; background-size: cover; }
+  .ico.oro { box-shadow: 0 0 14px rgba(255, 200, 60, .55); }
+  .heroe {
+    width: 120px; height: 120px; margin: -6px auto 2px; background: center / contain no-repeat;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .6));
+    animation: flotar 2.6s ease-in-out infinite;
+  }
+  @keyframes flotar { 50% { transform: translateY(-6px) rotate(-3deg); } }
   .nota { margin: 8px 0 4px; font-size: .8rem; color: var(--tenue); }
   .boton {
     display: block; width: 100%; margin-top: 10px; padding: 11px; border: 0; border-radius: 12px;
@@ -166,6 +197,7 @@
 </style>
 </head>
 <body>
+<div class="aurora" aria-hidden="true"></div>
 <div id="app">
   <header id="hud">
     <div class="stat"><small>Puntos</small><b id="puntos">0</b></div>
@@ -193,15 +225,16 @@
 
 <div class="capa" id="inicio">
   <div class="tarjeta">
+    <div class="heroe" data-icono="vikingo" role="img" aria-label="El vikingo"></div>
     <h1>Emborracha<br>al Vikingo</h1>
     <p class="sub">Un juego por turnos: cada paso que das, las mechas se consumen.</p>
     <ul class="leyenda">
-      <li><span class="ico" style="background-image:url(cerveza2.jpg)"></span><span><b>Cerveza</b>: +10. Bebe otra antes de 6 turnos para encadenar combos hasta x5.</span></li>
-      <li><span class="ico oro" style="background-image:url(cerveza2.jpg)"></span><span><b>Hidromiel dorada</b>: +50, pero se evapora en 10 turnos.</span></li>
-      <li><span class="ico vida">♥</span><span><b>Corazón</b>: recupera una vida (máximo 3).</span></li>
-      <li><span class="ico" style="background-image:url(bomba.jpg)"></span><span><b>Bomba</b>: estalla en cruz cuando su mecha llega a 0. Las casillas rojas avisan del peligro y las explosiones se encadenan.</span></li>
-      <li><span class="ico cuadrada" style="background-image:url(barricada.jpg)"></span><span><b>Pinchos</b> del borde: quitan una vida.</span></li>
-      <li><span class="ico">🛢️</span><span>Cada 5 cervezas sube la <b>borrachera</b>: más bombas, más grandes (anillo morado), barriles que cortan el paso... y todo se tambalea.</span></li>
+      <li><span class="ico" data-icono="jarra"></span><span><b>Cerveza</b>: +10. Bebe otra antes de 6 turnos para encadenar combos hasta x5.</span></li>
+      <li><span class="ico oro" data-icono="cuerno"></span><span><b>Cuerno de hidromiel</b>: +50, pero se evapora en 10 turnos.</span></li>
+      <li><span class="ico" data-icono="corazon"></span><span><b>Corazón</b>: recupera una vida (máximo 3).</span></li>
+      <li><span class="ico" data-icono="bomba"></span><span><b>Bomba</b>: estalla en cruz cuando su mecha llega a 0. Las casillas rojas avisan del peligro y las explosiones se encadenan.</span></li>
+      <li><span class="ico cuadrada" data-icono="pinchos"></span><span><b>Empalizada</b> con pinchos: quita una vida.</span></li>
+      <li><span class="ico" data-icono="barril"></span><span>Cada 5 cervezas sube la <b>borrachera</b>: más bombas y más grandes (los puntos dorados marcan su alcance), barriles que cortan el paso... y todo se tambalea.</span></li>
     </ul>
     <p class="nota">Desliza o toca hacia donde quieras ir. ⏳ o tocar al vikingo: esperar un turno.</p>
     <button class="boton" id="continuar" hidden>Continuar</button>
@@ -245,14 +278,6 @@ const reducido = matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* ---------- Almacenamiento ---------- */
 const guardar = (k, v) => { try { localStorage.setItem("vikingo2." + k, JSON.stringify(v)); } catch (e) {} };
 const leer = (k, def) => { try { const v = localStorage.getItem("vikingo2." + k); return v === null ? def : JSON.parse(v); } catch (e) { return def; } };
-
-/* ---------- Imágenes ---------- */
-const IMG = {};
-["vikingo.png", "cerveza2.jpg", "bomba.jpg", "explosion.png", "pasto.jpg", "barricada.jpg", "dead2.png"].forEach(n => {
-  const i = new Image();
-  i.onload = () => { IMG[n] = i; };
-  i.src = n;
-});
 
 /* ---------- Azar (con semilla para el reto del día) ---------- */
 let azar = Math.random;
@@ -548,7 +573,7 @@ function finTurno() {
     });
     E.items = E.items.filter(i => !celdas.has(clave(i.x, i.y)));
     celdas.forEach(c => {
-      efectos.push({ x: c.x, y: c.y, t: ahora });
+      efectos.push({ x: c.x, y: c.y, t: ahora, giro: Math.random() * Math.PI });
       chorro(c.x, c.y, ["#ffcc33", "#ff7a1a", "#ff3b1a", "#666666"], 5, 1.4);
     });
     E.temblor = Math.min(18, 6 + hechas.size * 4);
@@ -692,8 +717,9 @@ function alternarSonido() {
   if (!mudo) { iniciarAudio(); sfx.paso(); }
 }
 
-/* ---------- Dibujo ---------- */
+/* ---------- Dibujo: todo se pinta con código, sin imágenes ---------- */
 let L = 300, dpr = 1, ultimo = performance.now();
+const fondo = document.createElement("canvas");
 
 function ajustar() {
   const r = $("escenario").getBoundingClientRect();
@@ -701,77 +727,341 @@ function ajustar() {
   marco.style.width = marco.style.height = L + "px";
   dpr = Math.min(window.devicePixelRatio || 1, 3);
   lienzo.width = lienzo.height = Math.round(L * dpr);
+  pintarFondo();
 }
 
-function rr(x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
+function rr(g, x, y, w, h, r) {
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+}
+const circulo = (g, x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); };
+
+// Azar fijo por casilla: el césped es siempre el mismo
+function azarCelda(x, y, i) {
+  let n = Math.imul(x + 1, 374761393) ^ Math.imul(y + 1, 668265263) ^ Math.imul(i + 1, 1274126177);
+  n = Math.imul(n ^ (n >>> 13), 1274126177);
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
 }
 
-// Dibuja el centro de una imagen como un cuadrado (igual que el background-size del original)
-function recorte(img, x, y, s, zoom) {
-  const m = Math.min(img.naturalWidth, img.naturalHeight) / zoom;
-  ctx.drawImage(img, (img.naturalWidth - m) / 2, (img.naturalHeight - m) / 2, m, m, x, y, s, s);
-}
-
-function imagen(nombre, cx, cy, s, circular, emoji, zoom = 1.35) {
-  ctx.save();
-  if (circular) { ctx.beginPath(); ctx.arc(cx, cy, s / 2, 0, Math.PI * 2); } else rr(cx - s / 2, cy - s / 2, s, s, s * 0.28);
-  ctx.clip();
-  const img = IMG[nombre];
-  if (img) recorte(img, cx - s / 2, cy - s / 2, s, zoom);
-  else {
-    ctx.fillStyle = "#3a2a1a";
-    ctx.fillRect(cx - s / 2, cy - s / 2, s, s);
-    ctx.font = `${s * 0.7}px serif`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(emoji, cx, cy + s * 0.05);
+function flor(g, x, y, r, color) {
+  g.fillStyle = color;
+  for (let k = 0; k < 5; k++) {
+    const a = k * Math.PI * 2 / 5;
+    circulo(g, x + Math.cos(a) * r, y + Math.sin(a) * r, r * 0.7);
   }
-  ctx.restore();
+  g.fillStyle = "#e08a1e";
+  circulo(g, x, y, r * 0.6);
 }
 
-function corazon(cx, cy, s) {
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.scale(s / 40, s / 40);
-  ctx.beginPath();
-  ctx.moveTo(0, 14);
-  ctx.bezierCurveTo(-24, 0, -14, -20, 0, -8);
-  ctx.bezierCurveTo(14, -20, 24, 0, 0, 14);
-  ctx.fillStyle = "#ff4d5e";
-  ctx.shadowColor = "rgba(255,60,80,.8)";
-  ctx.shadowBlur = 12;
-  ctx.fill();
-  ctx.shadowBlur = 0;
-  ctx.fillStyle = "rgba(255,255,255,.55)";
-  ctx.beginPath();
-  ctx.ellipse(-8, -6, 4, 2.6, -0.6, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
+// Tablón de la empalizada con pinchos de hierro que apuntan al tablero
+function dibujarBorde(g, x0, y0, T, nx, ny) {
+  const horizontal = ny !== 0;
+  const gr = horizontal ? g.createLinearGradient(0, y0, 0, y0 + T) : g.createLinearGradient(x0, 0, x0 + T, 0);
+  gr.addColorStop(0, "#3e2614"); gr.addColorStop(0.5, "#7a4e2a"); gr.addColorStop(1, "#3a2312");
+  g.fillStyle = gr;
+  g.fillRect(x0, y0, T + 0.5, T + 0.5);
+  g.strokeStyle = "rgba(25,12,4,.45)";
+  g.lineWidth = Math.max(1, T * 0.025);
+  for (let k = 1; k < 4; k++) {
+    g.beginPath();
+    if (horizontal) { g.moveTo(x0, y0 + k * T / 4); g.lineTo(x0 + T, y0 + k * T / 4 + (k % 2 ? 1.5 : -1.5)); }
+    else { g.moveTo(x0 + k * T / 4, y0); g.lineTo(x0 + k * T / 4 + (k % 2 ? 1.5 : -1.5), y0 + T); }
+    g.stroke();
+  }
+  g.fillStyle = "rgba(0,0,0,.4)";
+  if (horizontal) g.fillRect(x0, y0, 1.5, T); else g.fillRect(x0, y0, T, 1.5);
+  const cx = x0 + T / 2, cy = y0 + T / 2, tx = -ny, ty = nx, w = T * 0.12;
+  for (const o of [-0.28, 0, 0.28]) {
+    const bx = cx + tx * o * T - nx * T * 0.22, by = cy + ty * o * T - ny * T * 0.22;
+    const px = cx + tx * o * T + nx * T * 0.42, py = cy + ty * o * T + ny * T * 0.42;
+    g.fillStyle = "#e3e7eb";
+    g.beginPath(); g.moveTo(bx - tx * w, by - ty * w); g.lineTo(px, py); g.lineTo(bx, by); g.fill();
+    g.fillStyle = "#666d76";
+    g.beginPath(); g.moveTo(bx + tx * w, by + ty * w); g.lineTo(px, py); g.lineTo(bx, by); g.fill();
+    g.fillStyle = "#24282d";
+    circulo(g, bx, by, w * 0.55);
+  }
 }
 
-function barril(cx, cy, s) {
+// Esquinas: piedras rúnicas
+function dibujarPoste(g, x0, y0, T) {
+  g.fillStyle = "#2e1c0e";
+  g.fillRect(x0, y0, T + 0.5, T + 0.5);
+  const cx = x0 + T / 2, cy = y0 + T / 2;
+  const gr = g.createRadialGradient(cx - T * 0.12, cy - T * 0.12, T * 0.05, cx, cy, T * 0.45);
+  gr.addColorStop(0, "#a7adb5"); gr.addColorStop(1, "#4c535c");
+  g.fillStyle = gr;
+  rr(g, cx - T * 0.38, cy - T * 0.4, T * 0.76, T * 0.8, T * 0.22);
+  g.fill();
+  g.strokeStyle = "rgba(120,230,255,.85)";
+  g.shadowColor = "rgba(120,230,255,.9)";
+  g.shadowBlur = T * 0.15;
+  g.lineWidth = Math.max(1.5, T * 0.06);
+  g.lineCap = "round";
+  g.beginPath();
+  g.moveTo(cx - T * 0.08, cy - T * 0.22); g.lineTo(cx - T * 0.08, cy + T * 0.22);
+  g.moveTo(cx - T * 0.08, cy - T * 0.22); g.lineTo(cx + T * 0.12, cy - T * 0.06); g.lineTo(cx - T * 0.08, cy + T * 0.04);
+  g.lineTo(cx + T * 0.12, cy + T * 0.22);
+  g.stroke();
+  g.shadowBlur = 0;
+}
+
+// El tablero no cambia: se pinta una vez en un lienzo aparte
+function pintarFondo() {
+  fondo.width = fondo.height = lienzo.width;
+  const g = fondo.getContext("2d");
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const T = L / N;
+  for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) {
+    const r = i => azarCelda(x, y, i);
+    const luz = (x + y) % 2 ? 0 : 5;
+    g.fillStyle = `hsl(${98 + r(0) * 14}, 46%, ${29 + luz + r(1) * 4}%)`;
+    g.fillRect(x * T, y * T, T + 0.5, T + 0.5);
+    g.lineCap = "round";
+    g.lineWidth = Math.max(1, T * 0.035);
+    for (let i = 0; i < 12; i++) {
+      const bx = x * T + r(10 + i) * T, by = y * T + r(30 + i) * T;
+      const h = T * (0.08 + r(50 + i) * 0.1), inc = (r(70 + i) - 0.5) * T * 0.08;
+      g.strokeStyle = r(90 + i) < 0.5 ? "rgba(18,55,14,.55)" : "rgba(160,215,105,.45)";
+      g.beginPath(); g.moveTo(bx, by); g.lineTo(bx + inc, by - h); g.stroke();
+    }
+    if (r(2) < 0.2) flor(g, x * T + (0.2 + r(3) * 0.6) * T, y * T + (0.2 + r(4) * 0.6) * T, T * 0.055, r(5) < 0.5 ? "#fff6e0" : "#ffd84d");
+    else if (r(2) < 0.3) {
+      g.fillStyle = "rgba(175,170,155,.85)";
+      g.beginPath();
+      g.ellipse(x * T + (0.25 + r(6) * 0.5) * T, y * T + (0.25 + r(7) * 0.5) * T, T * 0.06, T * 0.04, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+  }
+  g.strokeStyle = "rgba(0,0,0,.35)";
+  g.lineWidth = T * 0.12;
+  g.strokeRect(T * 1.06, T * 1.06, T * (N - 2) - T * 0.12, T * (N - 2) - T * 0.12);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const bx = x === 0 || x === N - 1, by = y === 0 || y === N - 1;
+    if (bx && by) dibujarPoste(g, x * T, y * T, T);
+    else if (bx || by) dibujarBorde(g, x * T, y * T, T, x === 0 ? 1 : x === N - 1 ? -1 : 0, y === 0 ? 1 : y === N - 1 ? -1 : 0);
+  }
+}
+
+// Sprites: se dibujan centrados en el origen, en un cuadrado de lado s
+function dibujarVikingo(g, s, muerto, borrachera) {
+  const u = s / 100;
+  g.save();
+  g.scale(u, u);
+  g.translate(0, 2);
+  const piel = muerto ? "#c9d3d6" : "#f1c29a";
+  // túnica y cuello de piel
+  g.fillStyle = "#34539a";
+  g.beginPath(); g.ellipse(0, 42, 36, 18, 0, Math.PI, 0); g.fill();
+  g.fillStyle = "#8b6b4a";
+  g.beginPath(); g.ellipse(0, 27, 27, 8, 0, 0, Math.PI * 2); g.fill();
+  // cabeza
+  g.fillStyle = piel;
+  circulo(g, -22, 6, 5); circulo(g, 22, 6, 5);
+  circulo(g, 0, 4, 22);
+  // mejillas sonrosadas según la borrachera
+  if (!muerto && borrachera > 1) {
+    g.fillStyle = `rgba(255,90,90,${Math.min(0.12 * borrachera, 0.55)})`;
+    circulo(g, -13, 9, 5); circulo(g, 13, 9, 5);
+  }
+  // barba
+  g.fillStyle = muerto ? "#a08566" : "#d9772b";
+  g.beginPath();
+  g.moveTo(-22, 4);
+  g.quadraticCurveTo(-24, 30, -8, 40); g.lineTo(0, 47); g.lineTo(8, 40);
+  g.quadraticCurveTo(24, 30, 22, 4);
+  g.quadraticCurveTo(12, 19, 0, 16);
+  g.quadraticCurveTo(-12, 19, -22, 4);
+  g.fill();
+  g.fillStyle = "#ffd166";
+  circulo(g, -6, 37, 3); circulo(g, 6, 37, 3);
+  // bigote
+  g.fillStyle = muerto ? "#86694d" : "#b85d1c";
+  g.beginPath(); g.ellipse(-7, 15, 9, 4, 0.3, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.ellipse(7, 15, 9, 4, -0.3, 0, Math.PI * 2); g.fill();
+  // nariz: cada vez más roja
+  g.fillStyle = muerto ? "#b7c1c4" : borrachera >= 3 ? "#e0564f" : "#e39b7b";
+  circulo(g, 0, 9, 5);
+  // ojos
+  g.strokeStyle = "#2a1a10"; g.fillStyle = "#2a1a10"; g.lineWidth = 2.5; g.lineCap = "round";
+  if (muerto) {
+    for (const ox of [-8, 8]) {
+      g.beginPath();
+      g.moveTo(ox - 3.5, -3.5); g.lineTo(ox + 3.5, 3.5);
+      g.moveTo(ox + 3.5, -3.5); g.lineTo(ox - 3.5, 3.5);
+      g.stroke();
+    }
+  } else if (borrachera >= 4) {
+    for (const ox of [-8, 8]) { g.beginPath(); g.arc(ox, 2, 4, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); }
+  } else {
+    for (const ox of [-8, 8]) {
+      g.fillStyle = "#2a1a10";
+      g.beginPath(); g.ellipse(ox, 0, 2.8, 3.4, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#fff"; circulo(g, ox + 1, -1.2, 1);
+    }
+  }
+  // casco con cuernos
+  g.save();
+  if (muerto) { g.translate(9, -3); g.rotate(0.35); }
+  for (const lado of [-1, 1]) {
+    g.save();
+    g.scale(lado, 1);
+    const cg = g.createLinearGradient(-44, -44, -16, -16);
+    cg.addColorStop(0, "#fff7e2"); cg.addColorStop(1, "#bfa47a");
+    g.fillStyle = cg;
+    g.beginPath();
+    g.moveTo(-20, -13);
+    g.bezierCurveTo(-38, -13, -47, -26, -42, -45);
+    g.bezierCurveTo(-36, -31, -28, -25, -15, -24);
+    g.closePath();
+    g.fill();
+    g.strokeStyle = "#6f5a3a"; g.lineWidth = 1.5; g.stroke();
+    g.restore();
+  }
+  const mg = g.createLinearGradient(-24, 0, 24, 0);
+  mg.addColorStop(0, "#69717c"); mg.addColorStop(0.4, "#dfe4ea"); mg.addColorStop(1, "#717985");
+  g.fillStyle = mg;
+  g.beginPath(); g.arc(0, -5, 24, Math.PI, 0); g.closePath(); g.fill();
+  g.fillStyle = "#b0803a";
+  rr(g, -26, -9, 52, 8, 3); g.fill();
+  g.fillStyle = "#ffd98a";
+  for (const rx of [-18, -6, 6, 18]) circulo(g, rx, -5, 1.6);
+  if (!muerto) { g.fillStyle = "#8d949c"; g.fillRect(-2.5, -2, 5, 8); }
+  g.restore();
+  g.restore();
+}
+
+function dibujarJarra(g, s) {
+  const u = s / 100;
+  g.save();
+  g.scale(u, u);
+  g.translate(-3, 4);
+  g.strokeStyle = "#6b4423"; g.lineWidth = 10;
+  g.beginPath(); g.arc(25, 8, 15, -1.25, 1.25); g.stroke();
+  const cu = g.createLinearGradient(-28, 0, 24, 0);
+  cu.addColorStop(0, "#c8761a"); cu.addColorStop(0.35, "#f8bb4b"); cu.addColorStop(1, "#a05510");
+  g.fillStyle = cu;
+  rr(g, -28, -18, 52, 54, 8); g.fill();
+  g.strokeStyle = "#5a3210"; g.lineWidth = 3; g.stroke();
+  g.fillStyle = "#5a3a1c";
+  g.fillRect(-28, -5, 52, 5); g.fillRect(-28, 25, 52, 5);
+  g.fillStyle = "rgba(255,255,255,.35)";
+  rr(g, -21, -11, 6, 32, 3); g.fill();
+  g.fillStyle = "rgba(255,240,200,.75)";
+  circulo(g, 9, 12, 2.4); circulo(g, 1, 19, 1.8); circulo(g, 14, 2, 1.6);
+  g.fillStyle = "#fffaf0";
+  for (const [x, y, r] of [[-21, -20, 10], [-8, -26, 12], [7, -24, 11], [19, -19, 9]]) circulo(g, x, y, r);
+  rr(g, -13, -20, 8, 15, 4); g.fill();
+  g.restore();
+}
+
+// Cuerno de hidromiel dorada
+function dibujarCuerno(g, s) {
+  const u = s / 100;
+  g.save();
+  g.scale(u, u);
+  g.rotate(-0.12);
+  const cuerno = new Path2D("M -42 34 Q -6 30 14 -30 L 40 -18 Q 14 30 -42 34 Z");
+  const gr = g.createLinearGradient(-40, 30, 30, -30);
+  gr.addColorStop(0, "#6b4a2a"); gr.addColorStop(0.35, "#e9d3a8"); gr.addColorStop(1, "#fff4dc");
+  g.fillStyle = gr;
+  g.fill(cuerno);
+  g.save();
+  g.clip(cuerno);
+  g.strokeStyle = "#ffcc33"; g.lineWidth = 6;
+  g.beginPath(); g.moveTo(3, -10); g.lineTo(31, -1); g.moveTo(-9, 12); g.lineTo(12, 17); g.stroke();
+  g.restore();
+  g.strokeStyle = "#6b5434"; g.lineWidth = 2;
+  g.stroke(cuerno);
+  g.fillStyle = "#ffc933";
+  g.beginPath(); g.ellipse(27, -24, 14.5, 6, 0.43, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = "#b8860b"; g.stroke();
+  g.fillStyle = "#fff3b0";
+  g.beginPath(); g.ellipse(24, -26, 6, 2, 0.43, 0, Math.PI * 2); g.fill();
+  g.restore();
+}
+
+function corazon(g, cx, cy, s) {
+  g.save();
+  g.translate(cx, cy);
+  g.scale(s / 40, s / 40);
+  g.beginPath();
+  g.moveTo(0, 14);
+  g.bezierCurveTo(-24, 0, -14, -20, 0, -8);
+  g.bezierCurveTo(14, -20, 24, 0, 0, 14);
+  g.fillStyle = "#ff4d5e";
+  g.shadowColor = "rgba(255,60,80,.8)";
+  g.shadowBlur = 12;
+  g.fill();
+  g.shadowBlur = 0;
+  g.fillStyle = "rgba(255,255,255,.55)";
+  g.beginPath(); g.ellipse(-8, -6, 4, 2.6, -0.6, 0, Math.PI * 2); g.fill();
+  g.restore();
+}
+
+function barril(g, cx, cy, s) {
   const w = s * 0.7, h = s * 0.82;
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.fillStyle = "rgba(0,0,0,.35)";
-  ctx.beginPath(); ctx.ellipse(0, h * 0.46, w * 0.5, h * 0.1, 0, 0, Math.PI * 2); ctx.fill();
-  const g = ctx.createLinearGradient(-w / 2, 0, w / 2, 0);
-  g.addColorStop(0, "#5c3818"); g.addColorStop(0.45, "#b07a43"); g.addColorStop(1, "#5c3818");
-  ctx.fillStyle = g;
-  rr(-w / 2, -h / 2, w, h, w * 0.32); ctx.fill();
-  ctx.strokeStyle = "rgba(40,22,8,.55)"; ctx.lineWidth = Math.max(1, s * 0.02);
-  for (const f of [-0.22, 0, 0.22]) { ctx.beginPath(); ctx.moveTo(w * f, -h * 0.47); ctx.lineTo(w * f, h * 0.47); ctx.stroke(); }
-  ctx.fillStyle = "#2e2117";
-  ctx.fillRect(-w / 2, -h * 0.3, w, h * 0.09);
-  ctx.fillRect(-w / 2, h * 0.21, w, h * 0.09);
-  ctx.restore();
+  g.save();
+  g.translate(cx, cy);
+  g.fillStyle = "rgba(0,0,0,.35)";
+  g.beginPath(); g.ellipse(0, h * 0.46, w * 0.5, h * 0.1, 0, 0, Math.PI * 2); g.fill();
+  const gr = g.createLinearGradient(-w / 2, 0, w / 2, 0);
+  gr.addColorStop(0, "#5c3818"); gr.addColorStop(0.45, "#b07a43"); gr.addColorStop(1, "#5c3818");
+  g.fillStyle = gr;
+  rr(g, -w / 2, -h / 2, w, h, w * 0.32); g.fill();
+  g.strokeStyle = "rgba(40,22,8,.55)"; g.lineWidth = Math.max(1, s * 0.02);
+  for (const f of [-0.22, 0, 0.22]) { g.beginPath(); g.moveTo(w * f, -h * 0.47); g.lineTo(w * f, h * 0.47); g.stroke(); }
+  g.fillStyle = "#2e2117";
+  g.fillRect(-w / 2, -h * 0.3, w, h * 0.09);
+  g.fillRect(-w / 2, h * 0.21, w, h * 0.09);
+  g.fillStyle = "#c9c3b5";
+  for (const yy of [-h * 0.255, h * 0.255]) circulo(g, -w * 0.32, yy, s * 0.02);
+  g.restore();
+}
+
+// Bomba: el color y los puntos dorados indican su alcance
+function dibujarBomba(g, s, radio, chispa) {
+  const u = s / 100;
+  g.save();
+  g.scale(u, u);
+  const tonos = radio === 3 ? ["#a0368c", "#2a0f26"] : radio === 2 ? ["#6f48a8", "#1d1030"] : ["#5a606e", "#121418"];
+  const gr = g.createRadialGradient(-12, -2, 4, 0, 10, 40);
+  gr.addColorStop(0, tonos[0]); gr.addColorStop(1, tonos[1]);
+  g.fillStyle = gr;
+  circulo(g, 0, 10, 34);
+  g.fillStyle = "rgba(255,255,255,.35)";
+  g.beginPath(); g.ellipse(-13, -4, 8, 5, -0.6, 0, Math.PI * 2); g.fill();
+  if (radio > 1) {
+    g.fillStyle = "#ffd166";
+    for (let k = 0; k < radio; k++) circulo(g, (k - (radio - 1) / 2) * 12, 24, 3.5);
+  }
+  g.fillStyle = "#9aa0aa";
+  rr(g, -9, -30, 18, 10, 3); g.fill();
+  g.strokeStyle = "#3b4049"; g.lineWidth = 2; g.stroke();
+  g.strokeStyle = "#d8b27a"; g.lineWidth = 4; g.lineCap = "round";
+  g.beginPath(); g.moveTo(0, -30); g.quadraticCurveTo(4, -44, 18, -42); g.stroke();
+  if (chispa) {
+    g.fillStyle = Math.random() < 0.5 ? "#ffd84d" : "#ff7a1a";
+    estrella(g, 18, -42, 6 + Math.random() * 6, Math.random());
+    g.fill();
+    g.fillStyle = "#fff8d0";
+    circulo(g, 18, -42, 2.5);
+  }
+  g.restore();
+}
+
+function estrella(g, x, y, r, giro, puntas = 8) {
+  g.beginPath();
+  for (let i = 0; i < puntas * 2; i++) {
+    const a = giro + i * Math.PI / puntas, d = i % 2 ? r * 0.45 : r;
+    g.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d);
+  }
+  g.closePath();
 }
 
 function dibujar(ahora) {
@@ -799,23 +1089,7 @@ function dibujar(ahora) {
     ctx.scale(1 + amp * 1.3, 1 + amp * 1.3);
     ctx.translate(-L / 2, -L / 2);
   }
-
-  // Tablero
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const borde = x === 0 || y === 0 || x === N - 1 || y === N - 1;
-    const img = IMG[borde ? "barricada.jpg" : "pasto.jpg"];
-    if (img) recorte(img, x * T, y * T, T + 0.6, 1.35);
-    else { ctx.fillStyle = borde ? "#6b4a2a" : "#3f7a2a"; ctx.fillRect(x * T, y * T, T + 0.6, T + 0.6); }
-    if (!borde && (x + y) % 2) { ctx.fillStyle = "rgba(0,0,0,.1)"; ctx.fillRect(x * T, y * T, T, T); }
-  }
-  ctx.strokeStyle = "rgba(0,0,0,.22)";
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (let i = 2; i < N - 1; i++) { ctx.moveTo(i * T, T); ctx.lineTo(i * T, (N - 1) * T); ctx.moveTo(T, i * T); ctx.lineTo((N - 1) * T, i * T); }
-  ctx.stroke();
-  ctx.strokeStyle = "rgba(0,0,0,.55)";
-  ctx.lineWidth = T * 0.08;
-  ctx.strokeRect(T, T, T * (N - 2), T * (N - 2));
+  ctx.drawImage(fondo, 0, 0, L, L);
 
   // Casillas en peligro
   E.peligro.forEach((m, k) => {
@@ -823,51 +1097,56 @@ function dibujar(ahora) {
     let col, a;
     if (m <= 1) { col = "255,45,35"; a = 0.42 + 0.18 * Math.sin(ahora / 85); }
     else if (m === 2) { col = "255,130,30"; a = 0.3; }
-    else { col = "255,210,70"; a = 0.15; }
+    else { col = "255,210,70"; a = 0.17; }
     ctx.fillStyle = `rgba(${col},${a})`;
-    rr(x * T + 2, y * T + 2, T - 4, T - 4, T * 0.15);
+    rr(ctx, x * T + 2, y * T + 2, T - 4, T - 4, T * 0.15);
     ctx.fill();
     if (m <= 1) { ctx.strokeStyle = `rgba(255,225,205,${a})`; ctx.lineWidth = 1.5; ctx.stroke(); }
   });
 
-  const crecer = nace => { const p = Math.max(0, Math.min(1, (ahora - nace) / 260)); return 1 + 0.25 * Math.sin(p * Math.PI) - (1 - p) * 0.6; };
+  const crecer = nace => {
+    const p = Math.max(0, Math.min(1, (ahora - nace) / 260));
+    return 1 + 0.25 * Math.sin(p * Math.PI) - (1 - p) * 0.6;
+  };
 
-  // Barriles
-  for (const b of E.barriles) barril(c(b.x), c(b.y), T * crecer(b.nace || 0));
+  for (const b of E.barriles) barril(ctx, c(b.x), c(b.y), T * crecer(b.nace || 0));
 
   // Objetos
   for (const it of E.items) {
-    const cx = c(it.x), cy = c(it.y) + Math.sin(ahora / 320 + it.x * 1.7) * T * 0.04;
     const s = T * crecer(it.nace);
     const resto = it.vence ? it.vence - E.turno : 99;
     ctx.save();
+    ctx.translate(c(it.x), c(it.y) + Math.sin(ahora / 320 + it.x * 1.7) * T * 0.04);
     if (resto <= 3 && Math.floor(ahora / 160) % 2) ctx.globalAlpha = 0.45;
     if (it.tipo === "vida") {
-      corazon(cx, cy, s * (0.62 + 0.05 * Math.sin(ahora / 150)));
+      corazon(ctx, 0, 0, s * (0.62 + 0.05 * Math.sin(ahora / 150)));
+    } else if (it.tipo === "cerveza") {
+      ctx.shadowColor = "rgba(255,170,40,.55)";
+      ctx.shadowBlur = T * 0.25;
+      dibujarJarra(ctx, s * 0.82);
     } else {
-      ctx.shadowColor = it.tipo === "oro" ? "rgba(255,210,60,.95)" : "rgba(255,170,40,.6)";
-      ctx.shadowBlur = it.tipo === "oro" ? 22 : 10;
-      ctx.fillStyle = "#000";
-      ctx.beginPath(); ctx.arc(cx, cy, s * 0.39, 0, Math.PI * 2); ctx.fill();
-      ctx.shadowBlur = 0;
-      imagen("cerveza2.jpg", cx, cy, s * 0.78, true, "🍺");
-      if (it.tipo === "oro") {
-        ctx.fillStyle = "rgba(255,200,40,.38)";
-        ctx.beginPath(); ctx.arc(cx, cy, s * 0.39, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "#ffd166"; ctx.lineWidth = T * 0.06; ctx.stroke();
-        for (let i = 0; i < 4; i++) {
-          const a = ahora / 600 + i * Math.PI / 2, r = s * 0.5;
-          const px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r, z = T * (0.05 + 0.03 * Math.sin(ahora / 120 + i));
-          ctx.fillStyle = "#fff6c8";
-          ctx.beginPath(); ctx.moveTo(px, py - z * 2); ctx.lineTo(px + z * 0.6, py); ctx.lineTo(px, py + z * 2); ctx.lineTo(px - z * 0.6, py); ctx.fill();
-        }
+      const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, s * 0.55);
+      halo.addColorStop(0, "rgba(255,215,90,.55)");
+      halo.addColorStop(1, "rgba(255,215,90,0)");
+      ctx.fillStyle = halo;
+      circulo(ctx, 0, 0, s * 0.55);
+      ctx.save();
+      ctx.rotate(Math.sin(ahora / 400) * 0.12);
+      dibujarCuerno(ctx, s * 0.9);
+      ctx.restore();
+      for (let i = 0; i < 4; i++) {
+        const a = ahora / 600 + i * Math.PI / 2, r = s * 0.48;
+        ctx.fillStyle = "#fff6c8";
+        estrella(ctx, Math.cos(a) * r, Math.sin(a) * r, T * (0.07 + 0.03 * Math.sin(ahora / 120 + i)), 0, 4);
+        ctx.fill();
       }
     }
+    ctx.shadowBlur = 0;
     if (it.vence) {
       ctx.strokeStyle = it.tipo === "oro" ? "rgba(255,240,200,.9)" : "rgba(255,190,200,.9)";
       ctx.lineWidth = T * 0.05;
       ctx.beginPath();
-      ctx.arc(cx, cy, T * 0.47, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, resto) / it.total);
+      ctx.arc(0, 0, T * 0.47, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, resto) / it.total);
       ctx.stroke();
     }
     ctx.restore();
@@ -875,28 +1154,27 @@ function dibujar(ahora) {
 
   // Bombas
   for (const b of E.bombas) {
-    const cx = c(b.x), cy = c(b.y);
     const ritmo = b.mecha <= 1 ? 55 : b.mecha === 2 ? 110 : 220;
-    const s = T * (b.radio > 1 ? 0.9 : 0.8) * crecer(b.nace) * (1 + 0.06 * Math.sin(ahora / ritmo));
+    const s = T * (b.radio > 1 ? 0.92 : 0.84) * crecer(b.nace) * (1 + 0.06 * Math.sin(ahora / ritmo));
+    ctx.save();
+    ctx.translate(c(b.x), c(b.y));
     ctx.fillStyle = "rgba(0,0,0,.35)";
-    ctx.beginPath(); ctx.ellipse(cx, cy + T * 0.36, s * 0.42, T * 0.08, 0, 0, Math.PI * 2); ctx.fill();
-    imagen("bomba.jpg", cx, cy, s, true, "💣");
+    ctx.beginPath(); ctx.ellipse(0, T * 0.38, s * 0.36, T * 0.07, 0, 0, Math.PI * 2); ctx.fill();
+    dibujarBomba(ctx, s, b.radio, true);
     if (b.radio > 1) {
-      ctx.strokeStyle = b.radio > 2 ? "#ff3df2" : "#c084fc"; ctx.lineWidth = T * (b.radio > 2 ? 0.09 : 0.06);
-      ctx.beginPath(); ctx.arc(cx, cy, s / 2, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = b.radio > 2 ? "#ff3df2" : "#c084fc";
+      ctx.lineWidth = T * (b.radio > 2 ? 0.07 : 0.05);
+      ctx.beginPath(); ctx.arc(0, s * 0.1, s * 0.41, 0, Math.PI * 2); ctx.stroke();
     }
-    // chispa de la mecha
-    ctx.fillStyle = Math.random() < 0.5 ? "#ffd84d" : "#ff7a1a";
-    ctx.beginPath(); ctx.arc(cx + s * 0.3, cy - s * 0.36, T * (0.04 + Math.random() * 0.05), 0, Math.PI * 2); ctx.fill();
-    // contador
-    const bx = cx + T * 0.3, by = cy + T * 0.3, br = T * 0.17;
+    const bx = T * 0.3, by = T * 0.3, br = T * 0.17;
     ctx.fillStyle = b.mecha <= 1 ? "#ef4444" : b.mecha === 2 ? "#f59e0b" : "#f6e7c8";
-    ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
+    circulo(ctx, bx, by, br);
     ctx.strokeStyle = "#1a0f07"; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.fillStyle = b.mecha <= 2 ? "#fff" : "#2a1504";
     ctx.font = `800 ${T * 0.24}px system-ui, sans-serif`;
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillText(b.mecha, bx, by + 1);
+    ctx.restore();
   }
 
   // Vikingo
@@ -910,12 +1188,11 @@ function dibujar(ahora) {
     const px = c(E.vista.x) + ox, py = c(E.vista.y) + oy;
     const salto = -Math.sin(d * Math.PI) * T * 0.2;
     ctx.fillStyle = "rgba(0,0,0,.4)";
-    ctx.beginPath(); ctx.ellipse(px, py + T * 0.38, T * 0.3 * (1 - d * 0.3), T * 0.08, 0, 0, Math.PI * 2); ctx.fill();
-    const enPeligro = !E.fin && E.peligro.get(clave(E.v.x, E.v.y)) <= 1;
-    if (enPeligro) {
+    ctx.beginPath(); ctx.ellipse(px, py + T * 0.4, T * 0.3 * (1 - d * 0.3), T * 0.08, 0, 0, Math.PI * 2); ctx.fill();
+    if (!E.fin && E.peligro.get(clave(E.v.x, E.v.y)) <= 1) {
       ctx.strokeStyle = `rgba(255,70,50,${0.6 + 0.4 * Math.sin(ahora / 70)})`;
       ctx.lineWidth = T * 0.07;
-      rr(px - T * 0.47, py - T * 0.47, T * 0.94, T * 0.94, T * 0.3);
+      rr(ctx, px - T * 0.47, py - T * 0.47, T * 0.94, T * 0.94, T * 0.3);
       ctx.stroke();
     }
     if (!(ahora < E.parpadeo && Math.floor(ahora / 80) % 2)) {
@@ -923,13 +1200,8 @@ function dibujar(ahora) {
       ctx.translate(px, py + salto);
       if (!reducido) ctx.rotate(Math.sin(ahora / 300) * Math.min(E.nivel - 1, 5) * 0.035);
       ctx.scale(E.mira < 0 ? -1 : 1, 1);
-      ctx.shadowColor = "rgba(0,0,0,.5)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3;
-      ctx.fillStyle = "#fff";
-      rr(-T * 0.43, -T * 0.43, T * 0.86, T * 0.86, T * 0.26); ctx.fill();
-      ctx.shadowColor = "transparent";
-      imagen(E.fin ? "dead2.png" : "vikingo.png", 0, 0, T * 0.86, false, E.fin ? "💀" : "🧔", 1.3);
-      ctx.strokeStyle = "#1a0f07"; ctx.lineWidth = 1.5;
-      rr(-T * 0.43, -T * 0.43, T * 0.86, T * 0.86, T * 0.26); ctx.stroke();
+      ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
+      dibujarVikingo(ctx, T * 0.98, E.fin, E.nivel);
       ctx.restore();
     }
   }
@@ -945,12 +1217,11 @@ function dibujar(ahora) {
     g.addColorStop(1, "rgba(255,40,0,0)");
     ctx.fillStyle = g;
     ctx.fillRect(cx - T, cy - T, T * 2, T * 2);
-    if (IMG["explosion.png"]) {
-      ctx.globalAlpha = 1 - p;
-      const s = T * (0.7 + 0.5 * p);
-      ctx.drawImage(IMG["explosion.png"], cx - s / 2, cy - s / 2, s, s);
-      ctx.globalAlpha = 1;
-    }
+    const r = T * (0.3 + 0.3 * p), giro = (e.giro || 0) + p;
+    ctx.globalAlpha = 1 - p;
+    ctx.fillStyle = "#ff6a1a"; estrella(ctx, cx, cy, r, giro); ctx.fill();
+    ctx.fillStyle = "#ffd84d"; estrella(ctx, cx, cy, r * 0.6, -giro); ctx.fill();
+    ctx.globalAlpha = 1;
   }
 
   // Partículas
@@ -961,7 +1232,7 @@ function dibujar(ahora) {
     p.vy += 9 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
     ctx.globalAlpha = Math.min(1, p.vida / p.total * 1.5);
     ctx.fillStyle = p.color;
-    ctx.beginPath(); ctx.arc(p.x * T, p.y * T, p.r * T, 0, Math.PI * 2); ctx.fill();
+    circulo(ctx, p.x * T, p.y * T, p.r * T);
   }
   ctx.globalAlpha = 1;
 
@@ -992,6 +1263,28 @@ function dibujar(ahora) {
   if (destello) { ctx.fillStyle = `rgba(255,0,0,${destello * 0.35})`; ctx.fillRect(0, 0, L, L); }
   if (E.fin) { ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.fillRect(0, 0, L, L); }
 }
+
+// Iconos de la pantalla de inicio, dibujados con los mismos sprites
+function icono(lado, pintar) {
+  const cv = document.createElement("canvas");
+  cv.width = cv.height = lado;
+  const g = cv.getContext("2d");
+  g.translate(lado / 2, lado / 2);
+  pintar(g, lado);
+  return cv.toDataURL();
+}
+const ICONOS = {
+  vikingo: l => icono(l, (g, s) => dibujarVikingo(g, s * 0.95, false, 2)),
+  jarra: l => icono(l, (g, s) => dibujarJarra(g, s * 0.82)),
+  cuerno: l => icono(l, (g, s) => dibujarCuerno(g, s * 0.9)),
+  corazon: l => icono(l, (g, s) => corazon(g, 0, 0, s * 0.62)),
+  bomba: l => icono(l, (g, s) => dibujarBomba(g, s * 0.85, 1, true)),
+  pinchos: l => icono(l, (g, s) => dibujarBorde(g, -s / 2, -s / 2, s, 0, 1)),
+  barril: l => icono(l, (g, s) => barril(g, 0, 0, s)),
+};
+document.querySelectorAll("[data-icono]").forEach(el => {
+  el.style.backgroundImage = `url(${ICONOS[el.dataset.icono](el.classList.contains("heroe") ? 240 : 96)})`;
+});
 
 /* ---------- Controles ---------- */
 const TECLAS = {

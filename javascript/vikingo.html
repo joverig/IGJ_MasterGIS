@@ -1095,13 +1095,15 @@ function dibujar(ahora) {
   E.peligro.forEach((m, k) => {
     const [x, y] = k.split(",").map(Number);
     let col, a;
-    if (m <= 1) { col = "255,45,35"; a = 0.42 + 0.18 * Math.sin(ahora / 85); }
-    else if (m === 2) { col = "255,130,30"; a = 0.3; }
-    else { col = "255,210,70"; a = 0.17; }
+    if (m <= 1) { col = "255,30,40"; a = 0.58 + 0.2 * Math.sin(ahora / 85); }
+    else if (m === 2) { col = "255,120,20"; a = 0.42; }
+    else { col = "255,220,60"; a = 0.26; }
     ctx.fillStyle = `rgba(${col},${a})`;
     rr(ctx, x * T + 2, y * T + 2, T - 4, T - 4, T * 0.15);
     ctx.fill();
-    if (m <= 1) { ctx.strokeStyle = `rgba(255,225,205,${a})`; ctx.lineWidth = 1.5; ctx.stroke(); }
+    ctx.strokeStyle = m <= 1 ? `rgba(255,235,220,${a})` : `rgba(${col},.8)`;
+    ctx.lineWidth = m <= 1 ? 2 : 1.2;
+    ctx.stroke();
   });
 
   const crecer = nace => {

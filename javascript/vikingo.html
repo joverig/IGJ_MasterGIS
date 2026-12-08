@@ -334,8 +334,8 @@ function celdasLibres(filtro = () => true) {
 
 // Dificultad según la borrachera
 const intervalo = () => Math.max(1, 3 - Math.floor((E.nivel - 1) / 3));
-const oleada = () => 1 + Math.floor((E.nivel - 1) / 3);
-const maxBombas = () => Math.min(2 + E.nivel, 10);
+const oleada = () => 1 + Math.floor((E.nivel - 1) / 2);
+const maxBombas = () => Math.min(2 + E.nivel, 14);
 const maxBarriles = () => Math.min(E.nivel - 1, 6);
 const recordActual = () => leer(E && E.modo === "reto" ? "reto" + hoy() : "record", 0);
 
@@ -585,7 +585,8 @@ function herir(motivo) {
     E.vidas = 0;
     E.fin = true;
     sfx.fin();
-    setTimeout(terminar, 1100);
+    const partida = E;
+    setTimeout(() => { if (E === partida) terminar(); }, 1100);
   }
 }
 

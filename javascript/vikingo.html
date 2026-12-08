@@ -21,6 +21,7 @@
     --pirata: "Pirata One", Georgia, serif;
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html, body { margin: 0; height: 100%; }
   body {
     background: #120c07 url("fondo3.jpg") center / cover fixed;
@@ -200,7 +201,7 @@
       <li><span class="ico vida">♥</span><span><b>Corazón</b>: recupera una vida (máximo 3).</span></li>
       <li><span class="ico" style="background-image:url(bomba.jpg)"></span><span><b>Bomba</b>: estalla en cruz cuando su mecha llega a 0. Las casillas rojas avisan del peligro y las explosiones se encadenan.</span></li>
       <li><span class="ico cuadrada" style="background-image:url(barricada.jpg)"></span><span><b>Pinchos</b> del borde: quitan una vida.</span></li>
-      <li><span class="ico">🛢️</span><span>Cada 5 cervezas sube la <b>borrachera</b>: más bombas, más grandes, barriles que cortan el paso... y todo se tambalea.</span></li>
+      <li><span class="ico">🛢️</span><span>Cada 5 cervezas sube la <b>borrachera</b>: más bombas, más grandes (anillo morado), barriles que cortan el paso... y todo se tambalea.</span></li>
     </ul>
     <p class="nota">Desliza o toca hacia donde quieras ir. ⏳ o tocar al vikingo: esperar un turno.</p>
     <button class="boton" id="continuar" hidden>Continuar</button>
@@ -332,8 +333,9 @@ function celdasLibres(filtro = () => true) {
 }
 
 // Dificultad según la borrachera
-const intervalo = () => Math.max(1, 4 - Math.floor((E.nivel - 1) / 2));
-const maxBombas = () => Math.min(1 + E.nivel, 7);
+const intervalo = () => Math.max(1, 3 - Math.floor((E.nivel - 1) / 3));
+const oleada = () => 1 + Math.floor((E.nivel - 1) / 3);
+const maxBombas = () => Math.min(2 + E.nivel, 10);
 const maxBarriles = () => Math.min(E.nivel - 1, 6);
 const recordActual = () => leer(E && E.modo === "reto" ? "reto" + hoy() : "record", 0);
 
@@ -402,8 +404,13 @@ function aparecer(tipo) {
 function ponerBomba(mecha) {
   const c = elegir(celdasLibres(c => distancia(c, E.v) >= 2));
   if (!c) return;
-  const grande = E.nivel >= 3 && azar() < Math.min(0.2 * (E.nivel - 2), 0.6);
-  E.bombas.push({ x: c.x, y: c.y, radio: grande ? 2 : 1, mecha: mecha || (grande ? 4 : 3), nace: performance.now() });
+  const r = azar();
+  let radio = 1;
+  if (E.nivel >= 7 && r < 0.2) radio = 3;
+  else if (E.nivel >= 3 && r < Math.min(0.15 * (E.nivel - 2), 0.5)) radio = 2;
+  // Las grandes avisan con más tiempo; las pequeñas se aceleran con la borrachera
+  const turnos = mecha || (radio > 1 ? radio + 2 : E.nivel >= 6 ? 2 : 3);
+  E.bombas.push({ x: c.x, y: c.y, radio, mecha: turnos, nace: performance.now() });
 }
 
 // Un barril nunca puede dejar zonas del tablero incomunicadas
@@ -553,7 +560,7 @@ function finTurno() {
   if (!E.fin) {
     if (!E.items.some(i => i.tipo === "cerveza")) aparecer("cerveza");
     if (--E.contador <= 0) {
-      if (E.bombas.length < maxBombas()) ponerBomba();
+      for (let i = 0; i < oleada() && E.bombas.length < maxBombas(); i++) ponerBomba();
       E.contador = intervalo();
     }
   }
@@ -869,7 +876,7 @@ function dibujar(ahora) {
     ctx.beginPath(); ctx.ellipse(cx, cy + T * 0.36, s * 0.42, T * 0.08, 0, 0, Math.PI * 2); ctx.fill();
     imagen("bomba.jpg", cx, cy, s, true, "💣");
     if (b.radio > 1) {
-      ctx.strokeStyle = "#c084fc"; ctx.lineWidth = T * 0.06;
+      ctx.strokeStyle = b.radio > 2 ? "#ff3df2" : "#c084fc"; ctx.lineWidth = T * (b.radio > 2 ? 0.09 : 0.06);
       ctx.beginPath(); ctx.arc(cx, cy, s / 2, 0, Math.PI * 2); ctx.stroke();
     }
     // chispa de la mecha

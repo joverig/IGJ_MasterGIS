@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emborracha al vikingo</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; padding: 8px;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: system-ui, sans-serif; text-align: center;
+    background: #1d2b1f url("fondo3.jpg") center / cover;
+    -webkit-user-select: none; user-select: none;
+  }
+  h1, p, .caja { margin: 0; background: antiquewhite; border-radius: 6px; padding: 4px 10px; }
+  h1 { font-size: 1.2rem; }
+  p { font-size: .85rem; max-width: 420px; }
+  .caja { font-weight: bold; }
+  /* El tablero se ajusta al ancho y al alto disponibles */
+  #tablero {
+    --lado: min(100vw - 16px, 100vh - 300px, 480px);
+    width: var(--lado); height: var(--lado); min-width: 240px; min-height: 240px;
+    display: grid; grid-template: repeat(10, 1fr) / repeat(10, 1fr);
+    touch-action: none;
+  }
+  .celda { border: 1px solid #222; background: center / 135%; }
+  .cesped    { background-image: url("pasto.jpg"); }
+  .pincho    { background-image: url("barricada.jpg"); }
+  .vikingo   { background-image: url("vikingo.png"); border-radius: 30%; }
+  .cerveza   { background-image: url("cerveza2.jpg"); border-radius: 50%; }
+  .bomba     { background-image: url("bomba.jpg"); border-radius: 20%; }
+  .explosion { background-image: url("explosion.png"); background-color: red; border-radius: 50%; }
+  .muerto    { background-image: url("dead2.png"); background-color: #3e28fc; border-radius: 30%; }
+  #cruceta { display: grid; grid-template: repeat(2, 52px) / repeat(3, 68px); gap: 6px; }
+  button {
+    font: bold 1.3rem system-ui, sans-serif; border: 2px solid #5a4327; border-radius: 10px;
+    background: antiquewhite; color: #222; touch-action: manipulation;
+  }
+  button:active { background: #e0c9a0; }
+  #reiniciar { font-size: 1rem; padding: 8px 18px; }
+  a { color: #222; background: antiquewhite; border-radius: 6px; padding: 4px 10px; }
+</style>
+</head>
+<body>
+  <h1>EMBORRACHA AL VIKINGO</h1>
+  <p>Consigue tanta cerveza como puedas. Desliza el dedo, pulsa los botones o usa las flechas. Esquiva las bombas y no toques los pinchos.</p>
+  <div class="caja" id="marcador" aria-live="polite"></div>
+  <div id="tablero"></div>
+  <div id="cruceta">
+    <span></span><button data-dir="arriba" aria-label="Arriba">▲</button><span></span>
+    <button data-dir="izquierda" aria-label="Izquierda">◀</button>
+    <button data-dir="abajo" aria-label="Abajo">▼</button>
+    <button data-dir="derecha" aria-label="Derecha">▶</button>
+  </div>
+  <button id="reiniciar">Reiniciar</button>
+  <a href="../CVIGJ/EjerFilaLateral.html">Volver al menú principal</a>
+
+<script>
+const N = 10;
+const DIRECCIONES = { arriba: [0, -1], abajo: [0, 1], izquierda: [-1, 0], derecha: [1, 0] };
+const TECLAS = { ArrowUp: "arriba", ArrowDown: "abajo", ArrowLeft: "izquierda", ArrowRight: "derecha" };
+
+const tablero = document.getElementById("tablero");
+const marcador = document.getElementById("marcador");
+const celdas = Array.from({ length: N * N }, () => tablero.appendChild(document.createElement("div")));
+
+let vikingo, cerveza, bomba, explotando, puntos, fin;
+let record = 0;
+try { record = Number(localStorage.getItem("vikingoRecord")) || 0; } catch (e) {}
+
+const esMuro = ({ x, y }) => x === 0 || y === 0 || x === N - 1 || y === N - 1;
+const igual = (a, b) => a.x === b.x && a.y === b.y;
+// La explosión ocupa la bomba y sus cuatro vecinas
+const enCruz = c => Math.abs(c.x - bomba.x) + Math.abs(c.y - bomba.y) <= 1;
+
+function azar(min, max, valida) {
+  let c;
+  do {
+    c = { x: min + Math.floor(Math.random() * (max - min + 1)),
+          y: min + Math.floor(Math.random() * (max - min + 1)) };
+  } while (!valida(c));
+  return c;
+}
+
+const nuevaBomba = () => azar(2, N - 3, c => !igual(c, vikingo) && !igual(c, cerveza));
+// La cerveza nunca aparece bajo el vikingo ni en la zona de la bomba
+const nuevaCerveza = () => azar(1, N - 2, c => !igual(c, vikingo) && !(bomba && enCruz(c)));
+
+function pintar() {
+  celdas.forEach((celda, i) => {
+    const c = { x: i % N, y: Math.floor(i / N) };
+    let tipo = esMuro(c) ? "pincho" : "cesped";
+    if (explotando && enCruz(c)) tipo = "explosion";
+    else if (!explotando && igual(c, bomba)) tipo = "bomba";
+    if (igual(c, cerveza)) tipo = "cerveza";
+    if (igual(c, vikingo)) tipo = fin ? "muerto" : "vikingo";
+    celda.className = "celda " + tipo;
+  });
+  marcador.textContent = (fin ? "¡GAME OVER! · " : "") + "Puntos: " + puntos + " · Récord: " + record;
+}
+
+function empezar() {
+  vikingo = { x: 2, y: 2 };
+  bomba = null;
+  cerveza = nuevaCerveza();
+  bomba = nuevaBomba();
+  explotando = false;
+  puntos = 0;
+  fin = false;
+  pintar();
+}
+
+// Por turnos: un movimiento hace estallar la bomba y el siguiente coloca otra
+function mover(direccion) {
+  if (fin) return;
+  const [dx, dy] = DIRECCIONES[direccion];
+  const destino = { x: vikingo.x + dx, y: vikingo.y + dy };
+
+  if (esMuro(destino)) {
+    fin = true;
+  } else {
+    vikingo = destino;
+    explotando = !explotando;
+    if (!explotando) bomba = nuevaBomba();
+    if (explotando && enCruz(vikingo)) fin = true;
+
+    if (!fin && igual(vikingo, cerveza)) {
+      puntos++;
+      if (puntos > record) {
+        record = puntos;
+        try { localStorage.setItem("vikingoRecord", record); } catch (e) {}
+      }
+      cerveza = nuevaCerveza();
+    } else if (explotando && enCruz(cerveza)) {
+      cerveza = nuevaCerveza();
+    }
+  }
+  pintar();
+}
+
+document.addEventListener("keydown", e => {
+  if (!TECLAS[e.key]) return;
+  e.preventDefault();
+  if (!e.repeat) mover(TECLAS[e.key]);
+});
+
+document.getElementById("cruceta").addEventListener("click", e => {
+  if (e.target.dataset.dir) mover(e.target.dataset.dir);
+});
+
+let inicio = null;
+tablero.addEventListener("pointerdown", e => { inicio = { x: e.clientX, y: e.clientY }; });
+tablero.addEventListener("pointercancel", () => { inicio = null; });
+window.addEventListener("pointerup", e => {
+  if (!inicio) return;
+  const dx = e.clientX - inicio.x, dy = e.clientY - inicio.y;
+  inicio = null;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
+  if (Math.abs(dx) > Math.abs(dy)) mover(dx > 0 ? "derecha" : "izquierda");
+  else mover(dy > 0 ? "abajo" : "arriba");
+});
+
+document.getElementById("reiniciar").addEventListener("click", empezar);
+empezar();
+</script>
+</body>
+</html>
